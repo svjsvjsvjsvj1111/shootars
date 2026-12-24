@@ -1,0 +1,21 @@
+/* Limited time deals. Each time you open the game (at most twice an hour) and after each finished match there is a 10% chance.
+   A deal stays for three hours, then it leaves the shop for good. Some sets exist only here. Paid with diamonds from playing. */
+const DEALT=3*36e5,DEALP=.1;
+const deal={
+ kinds(){const L=[{id:'rb:2',n:'Rainbow blades',t:'Prism talon and Spectrum monarch. Two exclusive melee weapons, never in any crate.',i:['m-rbk','m-rbf'],p:600,only:1}];for(const s of SKINS.filter(s=>s.deal)){const S=s.rar=='Secret';L.push({id:'b:'+s.id,n:s.n+' bundle',t:'Sniper, Deagle and melee. Never in any crate.',i:[s.id,'p-'+s.id,'k-'+s.id],p:S?650:500,only:1},{id:'s:'+s.id,n:s.n,t:'Only the sniper. Never in any crate.',i:[s.id],p:S?320:240,only:1})}
+  for(const s of SKINS.filter(s=>!s.deal&&!s.gift&&!s.mon&&s.bp==null&&RANK.indexOf(s.rar)>=3))L.push({id:'c:'+s.id,n:s.n+' set',t:'The matching sniper, Deagle and melee for much less than three crates.',i:[s.id,'p-'+s.id,'k-'+s.id],p:s.rar=='Secret'?520:380});
+  const W=WRAPS.filter(w=>!w.gift&&!w.mon&&w.bp==null&&w.m?.mode>=28&&RANK.indexOf(w.rar)>=3);for(let k=0;k+1<W.length;k+=2)L.push({id:'w:'+W[k].id,n:'Moving wrap pair',t:'Two wraps that never stand still, for all three weapons.',i:[W[k].id,W[k+1].id],p:340});return L},
+ get(){const d=PRO.deal;if(!d)return null;if(d.till<=Date.now()||d.till>Date.now()+DEALT+6e4){PRO.deal=null;PRO.dend=Math.min(d.till,Date.now());saveP();return null}const k=this.kinds().find(k=>k.id==d.id);if(!k)return null;const L=k.i.map(findItem),left=L.filter(i=>!has(i));return{...k,till:d.till,L,left,p:Math.ceil(k.p*left.length/L.length/5)*5}},
+ roll(luck){if(this.get()||Date.now()-(PRO.dend||0)<6e5||(luck??R())>=DEALP)return false;let l=this.kinds().filter(k=>k.i.some(i=>!has(findItem(i))));if(!l.length)return false;const o=l.filter(k=>k.only);if(o.length&&R()<.6)l=o;const k=pick(l);PRO.deal={id:k.id,till:Date.now()+DEALT};saveP();if(!M.on)setTimeout(()=>{ui.toast(`Lucky! A limited time deal is in the shop: ${k.n}.`);SND.reveal(3);ui.phase=='menu'&&ui.draw()},900);return true},
+ open(){if(Date.now()-(PRO.dtry||0)<18e5)return;PRO.dtry=Date.now();saveP();this.roll()},
+ buy(){const d=this.get();if(!d||!d.left.length||PRO.gems<d.p)return false;PRO.gems-=d.p;for(const i of d.left)gain(i);PRO.deal=null;PRO.dend=Date.now();saveP();social.flush();return d},
+ time(){const d=PRO.deal,s=d?Math.max(0,Math.ceil((d.till-Date.now())/1000)):0;return`${s/3600|0}:${String((s/60|0)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`},
+ clean(d){return d&&typeof d=='object'&&typeof d.id=='string'&&this.kinds().some(k=>k.id==d.id)&&d.till>0&&d.till<Date.now()+DEALT+6e4?{id:d.id,till:+d.till}:null}};
+setInterval(()=>{if(!PRO.deal)return;for(const e of document.querySelectorAll('.dealT'))e.textContent=deal.time();if(PRO.deal.till<=Date.now()&&ui.phase=='menu'){deal.get();ui.toast('The limited time deal has left the shop.');if(!$('menu').classList.contains('busy'))ui.draw()}},1000);
+
+/* How many of an item exist. The owner's game counts everybody's saved items and files one small list that all may read */
+const world={c:{},n:0,
+ async read(){if(!social.db||social.owner)return;try{const s=await social.db.doc('keys/world').get();if(s.exists){const d=s.data();this.c=typeof d.c=='object'&&d.c||{};this.n=num(d.n,0,1e6)}}catch{}},
+ async count(){if(!social.owner||!social.db||this.b||Date.now()-(this.at||0)<24e4)return;this.b=1;this.at=Date.now();try{const s=await social.db.collection('saves').get();if(s.metadata?.fromCache)return;const c={},add=o=>{for(const id of o.own||[]){const i=findItem(id);if(i&&!i.gift&&RANK.indexOf(i.rar)>=1)c[id]=(c[id]||0)+1+((o.dup||{})[id]||0)}};let n=1;add(PRO);for(const d of s.docs){if(d.id==social.uid)continue;try{add(cleanSave(JSON.parse(d.data().j)));n++}catch{}}this.c=c;this.n=n;const j=JSON.stringify(c);if(j!=this.j){this.j=j;await social.db.doc('keys/world').set({c,n,at:Date.now()})}}catch{}finally{this.b=0}},
+ of(i){return Math.max(num(this.c[i.id],0,1e9)|0,copies(i))},
+ text(i){if(i.free||RANK.indexOf(i.rar)<1&&!i.gift)return'';if(isMk(i.id))return'Only for the creator of Shootars';if(i.gift)return'1 of 1 in the world';const n=this.of(i);return n?`${fmt(n)} in the world`:'Nobody has found one yet'}};

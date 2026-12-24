@@ -1,0 +1,38 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "owner": { ".read": "auth != null" },
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        "$peer": {
+          ".write": "auth != null && (!data.exists() || data.child('_by').val() === auth.uid) && (!newData.exists() || newData.child('_by').val() === auth.uid)",
+          "$key": { ".validate": "newData.isString() && newData.val().length < 12000" }
+        }
+      }
+    },
+    "docs": {
+      "codes": { ".read": "auth != null", ".write": "auth != null && root.child('owner').val() === auth.uid" },
+      "keys": { ".read": "auth != null", ".write": "auth != null && root.child('owner').val() === auth.uid" },
+      "saves": { ".read": "auth != null && root.child('owner').val() === auth.uid", ".write": "auth != null && root.child('owner').val() === auth.uid" },
+      "players": {
+        ".read": "auth != null",
+        "$player": {
+          ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid) && newData.child('by').val() === auth.uid",
+          ".validate": "newData.child('j').isString() && newData.child('j').val().length < 12000"
+        }
+      },
+      "data": {
+        "users": {
+          ".read": "auth != null && root.child('owner').val() === auth.uid",
+          "$user": {
+            ".read": "auth != null && $user === auth.uid",
+            ".write": "auth != null && $user === auth.uid",
+            "$doc": { ".validate": "newData.child('j').isString() && newData.child('j').val().length < 400000" }
+          }
+        }
+      }
+    }
+  }
+}
