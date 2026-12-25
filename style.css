@@ -220,7 +220,6 @@ td .nmw .nm{white-space:nowrap}html.low td em.mkp{font-size:0;gap:0;padding:3px 
 html.visit #menu,html.visit #micB,html.visit #toast{opacity:0!important;pointer-events:none!important}#menu{transition:opacity .35s}
 #micB kbd{font:inherit;font-size:11px;padding:1px 6px;border-radius:4px;background:#ffffff26}
 #micP{position:fixed;z-index:9;width:268px;padding:8px;display:grid;gap:4px;background:#0b0b0ff2;border-radius:12px;box-shadow:0 12px 34px #000a;color:var(--bone)}#micP[hidden]{display:none}#micP button{display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 12px;text-align:left;background:none;border-radius:8px;color:inherit}#micP button:hover{background:#ffffff14}#micP svg{width:22px;height:22px;flex:none}#micP span{display:grid}#micP b{font-size:15px}#micP small{font-size:12.5px;opacity:.75}#micP [aria-pressed=true]{background:#ffffff26}#micP .team[aria-pressed=true]{background:#1d5a94}#micP .all[aria-pressed=true]{background:var(--hot);color:#1a0a04}#micP p{font-size:12.5px;color:var(--dim);padding:4px 12px 6px;margin:0}
-#huntH{position:absolute;left:50%;top:calc(var(--st,0px) + 92px);transform:translateX(-50%);padding:7px 16px;border-radius:20px;background:#1a1028d9;color:#e6d6ff;font-weight:700;font-size:16px;white-space:nowrap}#huntH[hidden]{display:none}
 
 /* iPhones enlarge text by themselves, which pushed words out of their buttons */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -241,3 +240,4 @@ html.touch #menu.prep:not([hidden])~#micB{right:auto;left:10px;top:calc(var(--hh
 html.low #info .sell>button:nth-child(2):not(:last-child),html.low #info .sell+small{display:none}html.low #info .sell .stp button{width:38px;min-height:38px!important}
 .spw{grid-column:1/-1;display:flex;align-items:center;gap:9px;min-height:42px;padding:0 12px;background:#0c0c0ed9;text-align:left}.spw i{width:10px;height:10px;border-radius:50%;background:#7fd08a;flex:none}.spw span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spw b{color:var(--brass)}
 html.spec #x,html.spec #hm,html.spec #hp,html.spec #ammo,html.spec #touch>*:not(#tP):not(#tB){display:none!important}#specB{position:fixed;z-index:7;right:calc(16px + var(--sr,0px));bottom:22px;min-height:46px;padding:0 18px;background:#000000d0}#specB[hidden]{display:none}
+.arc{grid-auto-flow:dense}.arl{grid-column:1/-1}

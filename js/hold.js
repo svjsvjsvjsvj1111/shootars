@@ -4,13 +4,13 @@ const gripM=new THREE.Matrix4();
 function gripQ(s,thumb,palm){const z=thumb.clone().negate().normalize(),x=palm.clone().multiplyScalar(-s);x.addScaledVector(z,-x.dot(z)).normalize();return new THREE.Quaternion().setFromRotationMatrix(gripM.makeBasis(x,V().crossVectors(z,x),z))}
 const gripP=(c,q,s,r=.026)=>c.clone().sub(V(-s*r,-.05,0).applyQuaternion(q));
 /* in the space of the weapon: [middle of the fist, thumb, palm, distance] for the trigger hand and the other one */
-const GRIPS={gun:{R:[V(0,-.082,.052),V(0,.93,-.36),V(-1,0,.12),.027],L:[V(0,-.012,-.43),V(.1,0,-1),V(.5,.87,0),.046]},
+const GRIPS={gun:{R:[V(0,-.082,.052),V(0,.93,-.36),V(-1,0,.12),.027],L:[V(0,-.008,-.335),V(.1,0,-1),V(.5,.87,0),.046]},
  pistol:{R:[V(0,-.052,.046),V(0,.95,-.3),V(-1,0,.1),.028],L:[V(-.006,-.072,.03),V(0,.9,-.42),V(1,.1,.1),.036]},
  knife:{R:[V(0,.058,0),V(0,1,0),V(-1,0,.25),.024]}};
 /* where a hand goes on weapon g, in the space g lives in */
-function gripOn(g,k,w){const[c,t,p,r]=GRIPS[k][w],s=w=='R'?1:-1,q0=gripQ(s,t,p),q=g.quaternion.clone().multiply(q0),z=g.scale.x;return{q,p:gripP(c.clone().multiplyScalar(z),q0,s,k=='gun'?r*z:r).applyQuaternion(g.quaternion).add(g.position)}}
+function gripOn(g,k,w){const[c,t,p,r]=GRIPS[k][w],s=w=='R'?1:-1,q0=gripQ(s,t,p),q=g.quaternion.clone().multiply(q0),z=g.scale.x;return{q,op:k=='gun'?(w=='R'?'g':'c'):k=='pistol'?(w=='R'?'g':'k'):'k',p:gripP(c.clone().multiplyScalar(z),q0,s,k=='gun'?r*z:r).applyQuaternion(g.quaternion).add(g.position)}}
 /* a fist around the barrel or the stock, d along the weapon, from the side "palm" (body space) */
-function gripBar(g,s,d,palm,flip){const f=V(0,0,flip?1:-1).applyQuaternion(g.quaternion),q=gripQ(s,f,V(...palm));return{q,p:gripP(V(0,.006,d).multiplyScalar(g.scale.x).applyQuaternion(g.quaternion).add(g.position),q,s,.034)}}
+function gripBar(g,s,d,palm,flip){const f=V(0,0,flip?1:-1).applyQuaternion(g.quaternion),q=gripQ(s,f,V(...palm));return{q,p:gripP(V(0,.006,d).multiplyScalar(g.scale.x).applyQuaternion(g.quaternion).add(g.position),q,s,.034),op:'k'}}
 const palmUp=(s,x,y,z)=>({q:gripQ(s,V(s,0,-.2),V(0,1,0)),p:V(x,y,z)});
 
 /* Standing around in the lobby and the bunker: the 36 poses from the pose sheets, by number. Right is +x, forward is -z.
@@ -65,11 +65,16 @@ const POSEOF={x1:16,x2:21,x3:26,x4:1,x5:24,x6:2,x7:23,ghost:20,moth:15,kalei:19,
 const POSEALL=[0,3,11,12,5,8,4,6,31,34,10,7],poseOf=sk=>POSEOF[sk.id]??POSEALL[SKINS.indexOf(sk)%POSEALL.length];
 const LEGL=.87*.988;
 function hnd(h,g,s,O){const o=(x,y,z)=>V(x,y,z).add(O);if(h=='grip')return gripOn(g,'gun','R');if(h=='fore')return gripOn(g,'gun','L');if(h.bar!=null)return gripBar(g,s,h.bar,h.p);if(h.up){const p=o(...h.up);return{...palmUp(s,p.x,p.y,p.z),op:.22}}if(h.open)return{p:o(...h.open),op:.4};return{p:o(...h),op:.62}}
-function holdRelaxed(av,g,b,t){const sk=g.userData.sk,P=POSES[av.fld||(av.st.sp||0)>.5?0:av.poseN??evoPose(av.kit,sk)??poseOf(sk)]||POSES[0],s=Math.sin,G=P.g,
+function holdRelaxed(av,g,b,t,dt=0,ph=0,wk=0){const H=holdNow(av,g,b,t);
+ /* the gun rocks a little with the steps */if(wk>.01){const m=g.matrix.clone();g.position.x+=Math.cos(ph)*.012*wk;g.position.y+=Math.abs(Math.sin(ph))*.012*wk;g.rotation.z+=Math.sin(ph)*.035*wk;g.rotation.x+=Math.sin(ph*2)*.018*wk;g.updateMatrix();const D=g.matrix.clone().multiply(m.invert()),Q=new THREE.Quaternion().setFromRotationMatrix(D);for(const h of[H.R,H.L])if(h.q){h.p.applyMatrix4(D);h.q=Q.clone().multiply(h.q)}}
+ /* from one way of standing into another: everything glides, nothing jumps */
+ const B=av.hb||(av.hb={u:1}),lp=(a,b)=>a.map((v,i)=>v+((b[i]??0)-v)*B.e),v3=(a,b)=>a.clone().lerp(b,B.e);if(B.P!==H.P&&B.o&&dt>0&&g===B.g){B.u=0;B.f=B.o}B.P=H.P;B.g=g;if(B.u<1&&B.f){B.u=Math.min(1,B.u+dt/.38);const F=B.f,e=B.e=B.u*B.u*(3-2*B.u);g.position.copy(v3(F.gp,g.position));g.quaternion.copy(F.gq.clone().slerp(g.quaternion,e));g.updateMatrix();for(const k of['R','L']){const h=H[k],o=F[k];h.p=v3(o.p,h.p);if(h.q&&o.q)h.q=o.q.clone().slerp(h.q,e)}H.ch=lp(F.ch,H.ch);H.hd=lp(F.hd,H.hd);for(const k of['hy','px','roll'])H[k]=F[k]+(H[k]-F[k])*e;H.turn=F.turn+(H.turn-F.turn)*e;H.f=H.f.map((f,i)=>lp([...F.f[i],0,.3].slice(0,5),[f[0],f[1],f[2],f[3]||0,f[4]??.3]))}
+ B.o={gp:g.position.clone(),gq:g.quaternion.clone(),R:{p:H.R.p.clone(),q:H.R.q?.clone()},L:{p:H.L.p.clone(),q:H.L.q?.clone()},ch:H.ch,hd:H.hd,hy:H.hy,px:H.px,roll:H.roll,turn:H.turn,f:H.f};return H}
+function holdNow(av,g,b,t){const sk=g.userData.sk,P=POSES[av.fld||(av.st.sp||0)>.5?0:av.poseN??evoPose(av.kit,sk)??poseOf(sk)]||POSES[0],s=Math.sin,G=P.g,
   /* a slow shift of weight, breath, and a look around now and then */br=s(t*1.55)*.0045,W=P.h?0:clamp((P.w||0)+.16*s(t*.42)+.07*s(t*.97+1),-1.15,1.15),px=.052*W,roll=.085*W,tz=av.sz?.torso||1,up=P.lift?s(t*1.25)*.03:0;
  /* the hips are as high as the leg that stands allows, so no knee is bent unless the pose asks for it */
  let hy=P.h||9;if(!P.h)P.f.forEach((f,i)=>{if(f[3])return;const sx=i?-1:1,hx=px+sx*.083*tz*Math.cos(roll),dx=f[0]-hx,dz=f[2];hy=Math.min(hy,f[1]+Math.sqrt(LEGL*LEGL-dx*dx-dz*dz)+.01-sx*.083*tz*s(roll)+((W>0)==(sx>0)?0:.02*Math.abs(W)))});hy+=up;
  const O=V(px*.75,(P.h?up:hy-.93)+br,0),O2=P.gnd?V(0,0,0):O;g.position.set(...G[0]).add(O2);g.rotation.set(...G[1],'YXZ');
  if(P.z=='float'){g.position.y+=s(t*1.25-.9)*.022;g.rotation.z+=s(t*.8)*.05;g.rotation.x+=s(t*1.05+1)*.025}if(P.z=='rock')g.rotation.x+=s(t*.9)*.03;g.updateMatrix();
  const lk=s(t*.31)*s(t*.17);
- return{R:hnd(P.R,g,1,O),L:hnd(P.L,g,-1,O),pR:P.r,pL:P.l,ch:[(P.c?.[0]||0)+br*2,(P.c?.[1]||0)+.03*s(t*.42),(P.c?.[2]||0)-roll*.75],hd:[(P.d?.[0]||0)+s(t*.7)*.02,(P.d?.[1]||0)+lk*.22,(P.d?.[2]||0)+roll*.35],hy,px,roll,br,f:P.f,k:P.k,up,turn:P.t||0,box:P.box,v2:1}}
+ return{R:hnd(P.R,g,1,O),L:hnd(P.L,g,-1,O),pR:P.r,pL:P.l,ch:[(P.c?.[0]||0)+br*2,(P.c?.[1]||0)+.03*s(t*.42),(P.c?.[2]||0)-roll*.75],hd:[(P.d?.[0]||0)+s(t*.7)*.02,(P.d?.[1]||0)+lk*.22,(P.d?.[2]||0)+roll*.35],hy,px,roll,br,f:P.f,k:P.k,up,turn:P.t||0,box:P.box,P,v2:1}}

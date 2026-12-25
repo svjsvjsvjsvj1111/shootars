@@ -27,7 +27,7 @@ Object.assign(evo,{cl:null,
    /* light runs into the gun just before it changes */
    if(i<c.top&&u>D-.75){const k=(u-D+.75)/.75;if(c.x<2){c.x=2;hiss(.75,.12,500,7000,0,'ui');tone(120,520,.74,.12,'sawtooth')}for(let q=0;q<4;q++){const a=R()*TAU,b=rnd(-1,1),r=rnd(.9,1.6);glow.add(Math.cos(a)*r,1.03+b,-.1+Math.sin(a)*r,0,0,0,q%3?sk.g:'#ffffff',{t:.45,s:rnd(.03,.07),pt:V(0,1.03,-.1),b:2})}if(stage.prop&&!calm){stage.prop.position.x+=rnd(-.012,.012)*k;stage.prop.position.y+=rnd(-.012,.012)*k}}}
   else stage.vr=.16},
- clipEnd(gone){if(!this.cl)return;this.cl=null;$('evc').hidden=true;$('evc').replaceChildren();$('menu').classList.remove('evoc');stage.demo=0;stage.av.reset();stage.zt=1;stage.rot=.45;stage.vr=0;if(!gone){stage.kit(PRO.kit);ui.stageFor();ui.draw()}},
+ clipEnd(gone){if(!this.cl)return;this.cl=null;$('evc').hidden=true;$('evc').replaceChildren();$('menu').classList.remove('evoc');stage.demo=0;stage.av.reset();stage.zt=1;stage.rot=.45;stage.vr=0;if(!gone){stage.kit(PRO.kit);ui.stageFor();if(ui.tab=='arc'&&arc.sel)arc.pick(arc.sel,arc.st);ui.draw()}},
  /* ----- in a match, under the name of the gun ----- */
  hud(){const H=$('evoH'),id=me.kit.skin,on=me.slot=='gun'&&evoTop(id)>0;H.hidden=!on;if(!on)return;const I=this.info(id);H.replaceChildren(el('small',{textContent:`Level ${I.lv}${I.next?`, ${fmt(I.k)}/${fmt(I.next)}`:''}`}),this.bar(I.p))},
  /* ----- on the results screen ----- */

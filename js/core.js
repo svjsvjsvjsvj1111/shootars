@@ -67,10 +67,10 @@ function fxMat(m={},U=U0,tint){const g=new THREE.Color(m.g||'#000'),alpha=m.a!=n
  const mat=new THREE.MeshStandardMaterial({color:tint||m.c||'#888',roughness:m.r??.65,metalness:m.me??0,envMapIntensity:m.me?1:.35,transparent:alpha,opacity:m.a??1,side:m.ds?THREE.DoubleSide:THREE.FrontSide});
  if(alpha)mat.depthWrite=m.a>.6;
  const own={uG:{value:g},uS:{value:m.g?(m.s??1):0},uMode:{value:m.mode||0},uSc:{value:m.sc||6},uCl:{value:m.cl||0},uWp:{value:0}};mat.userData.own=own;
- const wave=(m.mode||0)>29;mat.customProgramCacheKey=()=>'shootars19'+(wave?'m':'');
+ const wave=(m.mode||0)>29;mat.customProgramCacheKey=()=>'shootars20'+(wave?'m':'');
  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U,own,{uT:TIME,uHQ:HQ});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
-   varying vec3 vO,vW;varying vec2 vH;attribute vec2 hs;attribute vec4 ov,va,vb;varying vec4 vA,vB;varying float vF;uniform vec3 uSw;uniform float uDis,uT,uWp;uniform int uDM,uMode;uniform vec3 uC;${NOISE}`)
+   varying vec3 vO,vW;varying vec2 vH;attribute vec2 hs;attribute float pk;attribute vec4 ov,va,vb;varying vec4 vA,vB;varying float vF;uniform vec3 uSw;uniform float uDis,uT,uWp;uniform int uDM,uMode;uniform vec3 uC;${NOISE}`)
   .replace('#include <project_vertex>',`vF=ov.w;vA=va;vB=vb;vO=ov.w>1.5?ov.xyz:position;if(ov.w<1.5&&uWp>.5&&(uMode>11&&uMode<16||uMode==18||uMode==20||uMode>27)){vec3 L=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));if(min(L.x,min(L.y,L.z))<.25){vO*=L;if(L.y>L.x*2.5&&abs(modelMatrix[1].y)<L.y*.99)vO=vO.xzy;}}vH=hs;if(hs.y>0.){float q=min(hs.y,1.2);transformed.x+=uSw.x*q+sin(uT*2.1+hs.x*.03+q*5.)*.018*q;transformed.z+=uSw.z*q+cos(uT*1.7+hs.x*.05+q*4.)*.016*q;transformed.y+=uSw.y*q;}vec4 lp=vec4(transformed,1.);
    #ifdef USE_INSTANCING
    lp=instanceMatrix*lp;
@@ -85,7 +85,7 @@ function fxMat(m={},U=U0,tint){const g=new THREE.Color(m.g||'#000'),alpha=m.a!=n
     if(uDM==6){q.xz+=(n3(q*5.+uT)-.5)*d*.4;}
     if(uDM==7){float k=smoothstep(0.,.62,d*(.8+.5*n3(q*3.))),y=q.y;q.y=max(y*(1.-k)*(1.-.35*k),.02);q.xz*=1.+k*(.7+.9*n3(vec3(q.xz*4.,2.)))*(1.-.25*y);q.xz+=vec2(sin(y*9.+uT*6.),cos(y*8.+uT*5.))*.035*sin(k*3.14);float h=smoothstep(.62,1.,d),a=h*h*9.;q.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*q.xz*(1.-h);q.y-=h*.5;}
     wp.xyz=q+uC;}
-   vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;`);
+   vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;if(pk>0.){/* the top of a leg stays under the shirt: it keeps its place on screen and only sits a little deeper */vec4 b=projectionMatrix*vec4(mvPosition.xyz*(1.+pk/max(.2,-mvPosition.z)),1.);gl_Position.z=b.z/b.w*gl_Position.w;}`);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
    varying vec3 vO,vW;varying vec2 vH;varying vec4 vA,vB;varying float vF;uniform float uT,uS,uSc,uDis,uHit,uHQ,uCl,uWp;uniform vec3 uG,uEdge;uniform int uMode,uDM;
 #define CL_ (vF>2.5?mod(vF-3.,8.):uCl)
