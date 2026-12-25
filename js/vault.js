@@ -29,7 +29,7 @@ function mergeSave(raw,id){const c=cleanSave(raw),same=!!c.code&&c.code==PRO.cod
  PRO.rev=max(old.rev,c.rev)+(same?0:1);fixPro();store.set('pro',PRO);return true}
 const vault={rev:-1,ok:false,room:null,st:'',
  slim(){const{inbox,sent,wait,hold,...o}=PRO;return{...o,friends:PRO.friends.map(f=>({pid:f.pid,n:f.n,lv:f.lv,ok:f.ok}))}},
- took(){giftSync();if(ui.phase=='menu'){stage.dress(PRO.outfit);stage.kit(PRO.kit);ui.draw();$('coins').firstChild&&($('coins').firstChild.textContent=fmt(PRO.coins))}social.tell()},
+ took(){giftSync();if(ui.phase=='menu'){stage.dress(PRO.outfit);stage.kit(PRO.kit);ui.draw();ui.purse()}social.tell()},
  /* the text for the backup code: no player ID, no friends, no one of one sets */
  async copy(){const{code,friends,rev,claims,...o}=this.slim();o.own=o.own.filter(i=>giftOf(i)<0);o.rack=(o.rack||[]).filter(i=>giftOf(i)<0);if(o.mel)o.mel=o.mel.filter(i=>giftOf(i)<0);o.kit={...o.kit};for(const k in o.kit)if(giftOf(o.kit[k])>=0)o.kit[k]=DEFAULT_KIT[k];return'SHOOTARS.'+b64(await pack(o))},
  async paste(t){const m=String(t).replace(/\s+/g,'').match(/SHOOTARS\.([A-Za-z0-9_-]{20,40000})/);if(!m)throw 0;const c=await unpack(unb(m[1]));delete c.code;c.own=(c.own||[]).filter(i=>giftOf(i)<0);c.rev=0;mergeSave(c);this.took();saveP();social.flush()},

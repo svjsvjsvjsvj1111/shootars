@@ -50,7 +50,7 @@
     Used in the lobby, in the bunker and on the result screen. One round takes eleven seconds. */
  POSEOF.mkr='mkr';POSES.mkr={h:.655,g:[[-.4,1.5,-.42],[.3,HPI,0]],R:opn(.2,1.1,-.2),L:pup(-.42,1.12,-.36),r:[.9,-.7,.1],l:[-.6,-1,.3],f:[[-.1,.4,-.66,-.55,.1],[-.17,A0,-.46,0,.2]],k:[[.35,1,-.4],[-.2,.35,-1]],c:[-.02,0,0],d:[0,0,0]};
  const sm=(a,b,v)=>{const u=clamp((v-a)/(b-a),0,1);return u*u*(3-2*u)},mxv=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
- const sit=av=>av.gun&&av.hold=='gun'&&!av.st.aim&&!av.st.act&&av.kit?.skin=='mkr'&&av.poseN==null;
+ const sit=av=>av.gun&&av.hold=='gun'&&!av.st.aim&&!av.st.act&&av.kit?.skin=='mkr'&&av.poseN==null&&!av.fld&&!((av.st.sp||0)>.5);
  const hr=holdRelaxed;holdRelaxed=function(av,g,b,t){const u=g.userData;if(!sit(av)){u.xp=u.full=0;return hr(av,g,b,t)}if(!av.thr)seatOf(av);const T=av.thr,q=T.t,c=(q%11)/11,P=POSES.mkr,xp=sm(.07,.24,c)*(1-sm(.6,.645,c)),fl=sm(.5,.585,c)*(1-sm(.7,.84,c)),sn=sm(.585,.62,c)*(1-sm(.64,.8,c)),sp=sm(.63,.9,c),in_=1-sm(.5,1.5,q);
   u.xp=xp;u.full=xp>0||c>.55&&c<.93;P.h=.655+in_*.3+.012*Math.sin(t*1.2);
   /* the fist under the chin, then a flick of the hand that puts everything back together */P.R=opn(...mxv(mxv([.17,1.115,-.215],[.4,1.3,-.3],fl),[.2,1.17,-.46],sn));P.r=mxv([.75,-1,.05],[1,-.5,.3],fl);

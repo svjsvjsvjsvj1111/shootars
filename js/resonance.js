@@ -12,16 +12,16 @@ const TAGS={
  gold:{w:'p_gold g_gold b_gold f_gold t_rgold m_gold k_gold t_cowg r_goldh a_gold',g:'royal merc m-butg m-boxg piano',n:3},
  bloom:{w:'p_kim p_hanbok p_hanbokr p_hanbokb a_petal p_qipaog k_fly',g:'yukata tree m-katr ronin'}};
 const RESO=[
- {id:'void',n:'Event horizon',c:'#a24bff',clue:'Lose your head, then carry something that eats light.',lore:'The splinters are not following you. They are falling in, very slowly.'},
- {id:'halo',n:'In orbit',c:'#ffe7a8',clue:'A ring over you, a sky in your hands.',lore:'Two clocks in one room end up ticking together. So do halos.'},
- {id:'glitch',n:'Signal lost',c:'#00f0ff',clue:'Dress like a machine and hold a broken one.',lore:'For a moment you are still standing where you were.'},
- {id:'porcelain',n:'Broken porcelain',c:'#fff4ea',clue:'A demon’s face and a weapon that has already cracked.',lore:'The mask was whole once. It remembers the shape and keeps trying.'},
- {id:'shadow',n:'No silhouette',c:'#8a7aa8',clue:'Two pieces of black cloth and something from the night.',lore:'Witnesses agree on the smoke. They agree on nothing else.'},
- {id:'ember',n:'Meltdown',c:'#ff7a24',clue:'Two things that burn, and one that likes it.',lore:'Please do not stand on the carpet.'},
- {id:'frost',n:'Absolute zero',c:'#9fe8ff',clue:'Two pieces of winter and a frozen barrel. Then stand still.',lore:'The ground freezes around those who wait.'},
- {id:'rainbow',n:'Full spectrum',c:'#ff7ad8',clue:'Every colour on you, every colour in your hand.',lore:'White light, taken apart by somebody with good taste.'},
- {id:'gold',n:'Midas',c:'#ffd23f',clue:'Three pieces of gold are never enough. Bring a fourth to fight with.',lore:'He asked for this. Everyone always forgets that part.'},
- {id:'bloom',n:'Garden party',c:'#ff9ab8',clue:'Silk from the east and a weapon that grew or bloomed.',lore:'It is always the first week of April around you.'}];
+ {id:'void',does:'Black splinters and a glowing ring circle around your body.',n:'Event horizon',c:'#a24bff',clue:'Lose your head, then carry something that eats light.',lore:'The splinters are not following you. They are falling in, very slowly.'},
+ {id:'halo',does:'Rings of light turn above your head and around you.',n:'In orbit',c:'#ffe7a8',clue:'A ring over you, a sky in your hands.',lore:'Two clocks in one room end up ticking together. So do halos.'},
+ {id:'glitch',does:'You flicker, and leave blue and pink copies of yourself behind.',n:'Signal lost',c:'#00f0ff',clue:'Dress like a machine and hold a broken one.',lore:'For a moment you are still standing where you were.'},
+ {id:'porcelain',does:'White shards of porcelain float around you.',n:'Broken porcelain',c:'#fff4ea',clue:'A demon’s face and a weapon that has already cracked.',lore:'The mask was whole once. It remembers the shape and keeps trying.'},
+ {id:'shadow',does:'Black smoke pours off you, and your outline disappears in it.',n:'No silhouette',c:'#8a7aa8',clue:'Two pieces of black cloth and something from the night.',lore:'Witnesses agree on the smoke. They agree on nothing else.'},
+ {id:'ember',does:'The ground burns under your feet and sparks fly up.',n:'Meltdown',c:'#ff7a24',clue:'Two things that burn, and one that likes it.',lore:'Please do not stand on the carpet.'},
+ {id:'frost',does:'Ice crystals grow around you when you stand still.',n:'Absolute zero',c:'#9fe8ff',clue:'Two pieces of winter and a frozen barrel. Then stand still.',lore:'The ground freezes around those who wait.'},
+ {id:'rainbow',does:'A rainbow follows you wherever you run.',n:'Full spectrum',c:'#ff7ad8',clue:'Every colour on you, every colour in your hand.',lore:'White light, taken apart by somebody with good taste.'},
+ {id:'gold',does:'Gold coins rise around you and glitter.',n:'Midas',c:'#ffd23f',clue:'Three pieces of gold are never enough. Bring a fourth to fight with.',lore:'He asked for this. Everyone always forgets that part.'},
+ {id:'bloom',does:'Cherry petals whirl around you.',n:'Garden party',c:'#ff9ab8',clue:'Silk from the east and a weapon that grew or bloomed.',lore:'It is always the first week of April around you.'}];
 const resoById=Object.fromEntries(RESO.map(r=>[r.id,r]));for(const t of Object.values(TAGS)){t.w=new Set(t.w.split(' '));t.g=new Set(t.g.split(' '))}
 /* which one an outfit and a kit make. The rarest demand wins when several fit */
 function resoOf(o,k){if(!o||!k)return null;let b=null,bn=0;for(const id in TAGS){const T=TAGS[id];let n=0;for(const c of CATS)if(T.w.has(o[c.id]))n++;if(n<(T.n||1))continue;if(![k.skin,k.knife,k.pistol].some(g=>g&&T.g.has(g)||g&&T.g.has(knifeById[g]?.th)||g&&T.g.has(pistolById[g]?.th)))continue;const s=n+(T.n||1)*2;if(s>bn){bn=s;b=id}}return b}

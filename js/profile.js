@@ -2,7 +2,7 @@
 /* the set that only the owner of the game has, and how everybody recognises that owner */
 const isMk=id=>typeof id=='string'&&/(^|-|_)mkr$/.test(id);
 const maker={on:!!store.get('maker',0),
- set(v){v=!!v;if(this.on!=v){this.on=v;store.set('maker',v?1:0);if(ui.phase=='menu'&&!v){this.strip(PRO.outfit,PRO.kit);stage.dress(PRO.outfit);stage.kit(PRO.kit)}if(ui.phase=='menu')ui.draw()}},
+ set(v){v=!!v;if(this.on!=v){this.on=v;store.set('maker',v?1:0);if(ui.phase=='menu'&&!v){this.strip(PRO.outfit,PRO.kit);stage.dress(PRO.outfit);stage.kit(PRO.kit)}if(ui.phase=='menu')ui.draw()}else if(ui.phase=='menu')ui.draw()},
  strip(o,k){for(const q of CATS)if(o&&isMk(o[q.id]))o[q.id]=DEFAULT_OUTFIT[q.id];for(const q in DEFAULT_KIT)if(k&&isMk(k[q]))k[q]=DEFAULT_KIT[q]},
  /* is this other player really the owner? On the website the account behind the connection has to match the owner's account */
  real(p){if(!p||p.presence?.ow!==1)return false;const S=window.SITE;return S?!!S.ownerUid&&p.by===S.ownerUid:true},
@@ -33,7 +33,10 @@ const copies=i=>has(i)?1+(PRO.dup[i.id]||0):0,sellFor=i=>RARITY[i.rar].dup;
 /* only spare copies can be sold, never the last one */
 function sell(i,n=1){const k=Math.min(n,PRO.dup[i.id]||0);if(!k)return 0;PRO.dup[i.id]-=k;if(!PRO.dup[i.id])delete PRO.dup[i.id];const c=k*sellFor(i);PRO.coins+=c;saveP();return c}
 const spare=()=>Object.keys(PRO.dup).map(findItem).filter(Boolean),spareSum=()=>spare().reduce((a,i)=>[a[0]+PRO.dup[i.id],a[1]+PRO.dup[i.id]*sellFor(i)],[0,0]);
-const canOpen=c=>!!PRO.free[c.id]||(c.gem?PRO.gems>=c.gem:c.p>0&&PRO.coins>=c.p);
+/* the person who made the game never runs out. It hangs on the checked owner account, and the saved numbers are not touched,
+   so nothing of it can travel to anybody else with a save or a backup code */
+const rich=()=>!!social.owner,gemsHave=()=>rich()?Infinity:PRO.gems,pay=(c,g)=>{if(rich())return;PRO.coins-=c||0;PRO.gems-=g||0};
+const canOpen=c=>!!PRO.free[c.id]||rich()&&(c.gem||c.p>0)||(c.gem?PRO.gems>=c.gem:c.p>0&&PRO.coins>=c.p);
 function claimLv(l){if(l>level()||PRO.got.includes(l))return;PRO.got.push(l);const p=PRIZE(l);if(p.coins)PRO.coins+=p.coins;if(p.c)PRO.free[p.c]=(PRO.free[p.c]||0)+p.n;PRO.gems+=lvGems(l);if(p.i)gain(findItem(p.i));saveP()}
 /* ----- shop ----- */
 
@@ -42,7 +45,7 @@ const caseFor=i=>CASES.find(c=>(c.p||c.gem)&&casePool(c).some(x=>x.id==i.id));
 const chance=(c,i)=>{const n=casePool(c).filter(x=>x.rar==i.rar).length;return c.odds[RANK.indexOf(i.rar)]/n},pct=x=>(x>=10?x.toFixed(0):x>=1?x.toFixed(1):x.toFixed(2))+'%';
 function rollCase(c){let x=R()*100,r=0;for(;r<4&&(x-=c.odds[r])>=0;)r++;while(!c.odds[r])r--;return pick(casePool(c).filter(i=>i.rar==RANK[r]))}
 /* pays, rolls and saves before any animation, so closing the page never loses an item */
-function openCase(c){if(PRO.free[c.id])PRO.free[c.id]--;else if(!canOpen(c))return null;else if(c.gem)PRO.gems-=c.gem;else PRO.coins-=c.p;const i=rollCase(c),n=gain(i);mis.add('crate');saveP();return{i,n,dup:n>1}}
+function openCase(c){if(PRO.free[c.id])PRO.free[c.id]--;else if(!canOpen(c))return null;else if(c.gem)pay(0,c.gem);else pay(c.p);const i=rollCase(c),n=gain(i);mis.add('crate');saveP();return{i,n,dup:n>1}}
 /* the next daily reward opens 24 hours after the last one was claimed */
 const DAYMS=864e5,dailyIn=()=>Math.max(0,Math.min(DAYMS,PRO.day.at+DAYMS-Date.now())),dailyReady=()=>dailyIn()<=0,hm=t=>{const m=Math.ceil(t/6e4);return m>59?`${m/60|0} h ${m%60} min`:`${m} min`};
 function claimDaily(){if(!dailyReady())return null;const r=DAILY[PRO.day.n%7];PRO.day={at:Date.now(),n:(PRO.day.n+1)%7};if(r=='case')PRO.free.ep=(PRO.free.ep||0)+1;else PRO.coins+=r;PRO.gems+=5;saveP();social.flush();return r}

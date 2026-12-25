@@ -65,7 +65,7 @@ const POSEOF={x1:16,x2:21,x3:26,x4:1,x5:24,x6:2,x7:23,ghost:20,moth:15,kalei:19,
 const POSEALL=[0,3,11,12,5,8,4,6,31,34,10,7],poseOf=sk=>POSEOF[sk.id]??POSEALL[SKINS.indexOf(sk)%POSEALL.length];
 const LEGL=.87*.988;
 function hnd(h,g,s,O){const o=(x,y,z)=>V(x,y,z).add(O);if(h=='grip')return gripOn(g,'gun','R');if(h=='fore')return gripOn(g,'gun','L');if(h.bar!=null)return gripBar(g,s,h.bar,h.p);if(h.up){const p=o(...h.up);return{...palmUp(s,p.x,p.y,p.z),op:.22}}if(h.open)return{p:o(...h.open),op:.4};return{p:o(...h),op:.62}}
-function holdRelaxed(av,g,b,t){const sk=g.userData.sk,P=POSES[av.poseN??evoPose(av.kit,sk)??poseOf(sk)]||POSES[0],s=Math.sin,G=P.g,
+function holdRelaxed(av,g,b,t){const sk=g.userData.sk,P=POSES[av.fld||(av.st.sp||0)>.5?0:av.poseN??evoPose(av.kit,sk)??poseOf(sk)]||POSES[0],s=Math.sin,G=P.g,
   /* a slow shift of weight, breath, and a look around now and then */br=s(t*1.55)*.0045,W=P.h?0:clamp((P.w||0)+.16*s(t*.42)+.07*s(t*.97+1),-1.15,1.15),px=.052*W,roll=.085*W,tz=av.sz?.torso||1,up=P.lift?s(t*1.25)*.03:0;
  /* the hips are as high as the leg that stands allows, so no knee is bent unless the pose asks for it */
  let hy=P.h||9;if(!P.h)P.f.forEach((f,i)=>{if(f[3])return;const sx=i?-1:1,hx=px+sx*.083*tz*Math.cos(roll),dx=f[0]-hx,dz=f[2];hy=Math.min(hy,f[1]+Math.sqrt(LEGL*LEGL-dx*dx-dz*dz)+.01-sx*.083*tz*s(roll)+((W>0)==(sx>0)?0:.02*Math.abs(W)))});hy+=up;
