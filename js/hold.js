@@ -58,9 +58,15 @@ const POSES={
  33:{w:-.9,g:[[.66,1.44,-.24],FLAT],R:pup(.5,1.32,-.25),r:[.3,-1,.4],L:HIPL,l:ARML,f:MID,c:[0,.12,.04],d:[-.04,-.3,0],z:'float'},
  34:{w:-.9,g:[[.32,1.455,.12],FLAT],R:bar(.0,0,-.3,1),L:bar(-.66,0,-.3,1),r:[.35,-1,.2],l:[-.35,-1,.2],f:CROSL,k:CKL,d:[-.04,.12,0]},
  35:{w:-.7,g:[[.27,1.93,-.03],FLAT],R:bar(-.03,0,1,.15),r:[1,-.1,.3],L:HANGL,l:[-.7,0,1],f:WIDE,c:[0,0,-.08],d:[-.18,-.2,.05]},
+ /* the face-off before a match: ready to fight */
+ 37:{w:.5,g:[[-.02,1.0,-.44],[0,HPI,0]],R:pup(.27,1.48,-.42),L:pup(-.2,1.5,-.42),r:[1,-.35,.2],l:[-1,-.35,.2],f:MID,c:[.04,.05,0],d:[.12,.06,0],z:'float'},
+ 90:{w:.2,g:[[.31,1.435,.1],[.2,HPI,0]],R:'grip',r:[.5,-1,.1],L:opn(-.2,1.36,-.6),l:[-.5,-.8,.1],f:[[.27,A0,.16,0,.5],[-.24,A0,-.2,0,.15]],c:[-.06,-.3,0],d:[.02,.26,0]},
+ 91:{h:.77,g:[[.17,1.0,-.26],[.12,.55,.12]],R:'grip',L:'fore',f:[[.34,A0,.2,0,.6],[-.3,A0,-.26,0,.1]],k:[[.5,0,-1],[-.35,0,-1]],c:[-.26,-.2,0],d:[.22,.2,0]},
+ 92:{w:-.3,g:[[.36,1.62,-.14],[HPI-.12,HPI,.12]],R:'grip',r:[.9,-.6,.2],L:opn(-.36,1.02,-.22),l:[-.9,-.4,.5],f:[[.28,A0,.05,0,.5],[-.28,A0,-.1,0,.4]],c:[.06,-.1,-.05],d:[-.06,.08,.04]},
+ 93:{h:.56,g:[[.2,.84,-.3],[-.1,.12,0]],R:'grip',L:'fore',f:[[.15,.12,.4,-1.15,0],[-.17,A0,-.32,0,.12]],k:KNK,c:[-.12,-.2,0],d:[.08,.18,0]},
  36:{w:.8,g:[[.26,1.37,.16],[-1.4,-.6,0]],R:[-.09,1.23,-.3],L:opn(-.14,1.32,-.33),r:[1,-.5,.1],l:[-1,-.6,.1],f:CROSS,k:CKR,c:[0,.22,0],d:[.14,.05,0]}};
 /* which sniper stands how. Every Secret and 1 of 1 has a pose nobody else has. The rest share the ones where the sniper is really held */
-const POSEOF={x1:16,x2:21,x3:26,x4:1,x5:24,x6:2,x7:23,ghost:20,moth:15,kalei:19,storm:35,celest:13,void:14,tesser:17,nova:18,merc:36,y2:22,y5:28,
+const POSEOF={tide:37,x1:16,x2:21,x3:26,x4:1,x5:24,x6:2,x7:23,ghost:20,moth:15,kalei:19,storm:35,celest:13,void:14,tesser:17,nova:18,merc:36,y2:22,y5:28,
  ice:7,glitch:34,infern:6,dragon:33,rail:10,koi:12,sand:30,seraph:31,lant:5,mecha:32,piano:11,ronin:29,auror:8,carou:3,y1:27,y3:4,y4:25,rocket:9,peacock:8,beacon:5,disco:27};
 const POSEALL=[0,3,11,12,5,8,4,6,31,34,10,7],poseOf=sk=>POSEOF[sk.id]??POSEALL[SKINS.indexOf(sk)%POSEALL.length];
 const LEGL=.87*.988;
@@ -70,7 +76,7 @@ function holdRelaxed(av,g,b,t,dt=0,ph=0,wk=0){const H=holdNow(av,g,b,t);
  /* from one way of standing into another: everything glides, nothing jumps */
  const B=av.hb||(av.hb={u:1}),lp=(a,b)=>a.map((v,i)=>v+((b[i]??0)-v)*B.e),v3=(a,b)=>a.clone().lerp(b,B.e);if(B.P!==H.P&&B.o&&dt>0&&g===B.g){B.u=0;B.f=B.o}B.P=H.P;B.g=g;if(B.u<1&&B.f){B.u=Math.min(1,B.u+dt/.38);const F=B.f,e=B.e=B.u*B.u*(3-2*B.u);g.position.copy(v3(F.gp,g.position));g.quaternion.copy(F.gq.clone().slerp(g.quaternion,e));g.updateMatrix();for(const k of['R','L']){const h=H[k],o=F[k];h.p=v3(o.p,h.p);if(h.q&&o.q)h.q=o.q.clone().slerp(h.q,e)}H.ch=lp(F.ch,H.ch);H.hd=lp(F.hd,H.hd);for(const k of['hy','px','roll'])H[k]=F[k]+(H[k]-F[k])*e;H.turn=F.turn+(H.turn-F.turn)*e;H.f=H.f.map((f,i)=>lp([...F.f[i],0,.3].slice(0,5),[f[0],f[1],f[2],f[3]||0,f[4]??.3]))}
  B.o={gp:g.position.clone(),gq:g.quaternion.clone(),R:{p:H.R.p.clone(),q:H.R.q?.clone()},L:{p:H.L.p.clone(),q:H.L.q?.clone()},ch:H.ch,hd:H.hd,hy:H.hy,px:H.px,roll:H.roll,turn:H.turn,f:H.f};return H}
-function holdNow(av,g,b,t){const sk=g.userData.sk,P=POSES[av.fld||(av.st.sp||0)>.5?0:av.poseN??evoPose(av.kit,sk)??poseOf(sk)]||POSES[0],s=Math.sin,G=P.g,
+function holdNow(av,g,b,t){const sk=g.userData.sk,P=POSES[av.brawl?av.brawl:av.fld||(av.st.sp||0)>.5?0:av.poseN??evoPose(av.kit,sk)??poseOf(sk)]||POSES[0],s=Math.sin,G=P.g,
   /* a slow shift of weight, breath, and a look around now and then */br=s(t*1.55)*.0045,W=P.h?0:clamp((P.w||0)+.16*s(t*.42)+.07*s(t*.97+1),-1.15,1.15),px=.052*W,roll=.085*W,tz=av.sz?.torso||1,up=P.lift?s(t*1.25)*.03:0;
  /* the hips are as high as the leg that stands allows, so no knee is bent unless the pose asks for it */
  let hy=P.h||9;if(!P.h)P.f.forEach((f,i)=>{if(f[3])return;const sx=i?-1:1,hx=px+sx*.083*tz*Math.cos(roll),dx=f[0]-hx,dz=f[2];hy=Math.min(hy,f[1]+Math.sqrt(LEGL*LEGL-dx*dx-dz*dz)+.01-sx*.083*tz*s(roll)+((W>0)==(sx>0)?0:.02*Math.abs(W)))});hy+=up;

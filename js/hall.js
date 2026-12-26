@@ -2,7 +2,7 @@
 Object.defineProperty(TIMES,'eclipse',{value:{n:'Eclipse',sun:[-.5,.62,-.42],A:'#5a3f86',B:'#231a3e',C:'#0a0814',D:'#1a1330',G:'#c98aff',sc:'#e4d4ff',si:2.5,hs:'#a99ad8',hg:'#4a4058',hi:1.75,fog:'#2c2144',st:1,cl:'#4a3a70',ex:1.18}});
 Object.defineProperty(TIMES,'corona',{value:{n:'Corona',sun:[-.5,.62,-.42],A:'#f2d8c4',B:'#c7b4c6',C:'#77688f',D:'#e4cfc4',G:'#ffcf9a',sc:'#fff0dc',si:3.3,hs:'#ece2f0',hg:'#a89690',hi:1.5,fog:'#dcc6c4',st:0,cl:'#fff2e6',ex:1}});
 MAPS.push({id:'hall',n:'Eclipse Hall',r:'Nowhere',t:'Light and dark trade places every 30 seconds.',time:'eclipse'});
-SPOT.hall=[-22,-25,-8,-6];DRESS.hall={dust:'#b8aec8',g:['#3a3448','#4a4058'],n:0,p:'#4a4654'};
+SPOT.hall=[-6,8,-1,-0.7];DRESS.hall={dust:'#b8aec8',g:['#3a3448','#4a4058'],n:0,p:'#4a4654'};
 GSTY.hall={base:[.92,.92,.95],c:[1,.99,1],e:[.5,.44,.62],w:5.2,k:'slab'};
 BUILDMAP.hall=()=>{const FL=fxMat({c:'#8d8798',r:.62}),K1=fxMat({c:'#37333f',r:.72}),K2=fxMat({c:'#4b4654',r:.66}),BO=fxMat({c:'#d8d0c4',r:.5}),Vi=fxMat({c:'#000',g:'#9a5cff',s:2.4}),Co=fxMat({c:'#000',g:'#ff4a38',s:2.2}),AU=fxMat({c:'#c9a468',me:1,r:.24});
  cloud.visible=false;bx(0,-1.2,0,HX*2+2,1.2,HZ*2+2,FL,{hit:false});bx(0,-3.4,0,HX*2-4,2.2,HZ*2-4,K1,{hit:false});two(0,0,HZ+.5,HX*2+2,1.05,1,K2);two(HX+.5,0,0,1,1.05,HZ*2,K2);

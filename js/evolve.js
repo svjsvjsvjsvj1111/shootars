@@ -71,7 +71,7 @@ const build=buildRifle;
 buildRifle=function(sk,U=U0,kit){const g=build(sk,U,kit),n=evoStage(sk.id,kit?.stage);if(n){const K=kitFor(g,sk,U);for(let i=0;i<n;i++)EVB[sk.id][i](K);g.userData.stage=n}return g}}
 /* ----- in a match ----- */
 /* the shot and the kill grow with the gun, in its own colours, and never hide more of the screen than before */
-function evoKill(by,f){const n=by.slot=='gun'?evoStage(by.sk.id,by.kit.stage):0;if(n)evoBurst(by.sk,n,f.p)}
+function evoKill(by,f){const n=by.slot=='gun'&&!by.sk.mst?evoStage(by.sk.id,by.kit.stage):0;if(n)evoBurst(by.sk,n,f.p)}
 function evoBurst(sk,n,c){const k=sk.g;for(let i=0;i<24+n*16;i++){const a=R()*TAU,s=rnd(1.5,3+n);glow.add(c.x,c.y+1.1,c.z,Math.cos(a)*s,rnd(.5,3.4),Math.sin(a)*s,i%4?k:'#ffffff',{t:rnd(.4,1),s:rnd(.05,.12),d:1.6,g:2,b:2,k:'star'})}if(n>1)setTimeout(()=>FX.extra('ring',V(c.x,c.y+.3,c.z),k),130);if(n>2)setTimeout(()=>{FX.extra('ring',V(c.x,c.y+2,c.z),k);FX.extra('helix',c,k)},260)}
 /* the last form gives you a soft aura while you stand around, never while you aim or fight */
 {const f=Avatar.prototype.fx;Avatar.prototype.fx=function(dt,quiet){const g=this.gun;if(g?.userData.stage)g.userData.fold=this.st.aim?1:0;f.call(this,dt,quiet);if(quiet||this.hold!='gun'||this.st.aim||!g?.userData.stage)return;const sk=g.userData.sk,n=g.userData.stage;if(n<evoTop(sk.id))return;const p=this.root.position;if(R()<dt*26){const a=R()*TAU,r=rnd(.3,.62);glow.add(p.x+Math.cos(a)*r,p.y+rnd(0,.25),p.z+Math.sin(a)*r,-Math.sin(a)*.35,rnd(.4,1.2),Math.cos(a)*.35,R()<.25?'#ffffff':sk.g,{t:rnd(.7,1.5),s:rnd(.025,.06),b:1.8})}}}
