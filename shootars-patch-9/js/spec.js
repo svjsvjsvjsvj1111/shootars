@@ -1,0 +1,29 @@
+/* Watching a friend's match, and asking before you leave other people behind.
+   A spectator sits in the same room but shows nobody a player: no seat is taken, no bot disappears, nothing is sent. */
+const spec={id:null,set:-1,
+ /* friends of mine who are in a match right now */
+ list(){return PRO.friends.map(f=>social.here.get(f.pid)).filter(h=>h?.wr)},
+ go(h){const c=h?.wr;if(!c||ui.phase!='menu')return;if(social.party&&social.mates.length>1)return ui.toast('Leave your party first, then you can watch.');audio();$('dlg').hidden=true;ui.fr=null;ui.cfg={...c,priv:1};
+  intro.load(async()=>{let ok=0;try{ui.enter();ui.phase='join';await Promise.race([this.join(c,h),new Promise((f,no)=>setTimeout(()=>no(Error('too slow')),10000))]);ok=1;ui.phase='match';hud.start();ent.want=0;$('spin').hidden=true;document.documentElement.classList.add('spec');this.bar();social.tell()}catch(e){console.warn('watch:',e)}if(!ok){net.leave();ui.open();ui.toast(`${h.n}’s match has just ended.`)}})},
+ async join(c,h){if(!net.api)throw Error('offline');const J=net.jn=(net.jn||0)+1,ck=()=>{if(J!=net.jn){r?.leave().catch(()=>{});throw Error('left')}};let r;r=await net.api.join('m-'+c.room);ck();net.room=r;net.t=Date.now();net.eye=1;net.host=false;net.hits=[];net.downs=[];net.seen.clear();await r.presence({v:5,t:net.t,n:PRO.name,sp:1});ck();
+  /* the match tells which mode, map and round it is */let g=null,on=()=>r.peers().filter(p=>!p.sameTab&&p.kind!='agent'&&Array.isArray(p.presence?.u));for(let i=0;i<30&&!g;i++){await new Promise(f=>setTimeout(f,120));ck();g=on().find(p=>p.presence.g)?.presence.g}if(!g||g.ov)throw Error('over');const cfg={...c,id:'spec',priv:1};if(MODES.some(m=>m.id==g.m)&&MAPS.some(m=>m.id==g.p)){cfg.mode=g.m;cfg.map=g.p;cfg.seed=num(g.s,0,4e9)|0}const f=on().find(p=>p.presence.pd==h.pid)||on()[0];cfg.team=num(f.presence.tm,0,1e6)|0;
+  startMatch(cfg);ent.want=0;M.spec=1;this.id=f.peer;this.set=-1;/* out of the list of players: from here on nobody counts me */{const i=fighters.indexOf(me);if(i>=0)fighters.splice(i,1);if(me.tag)me.tag.visible=false;scene.remove(me.av.root);me.alive=false;me.dead=1e9}for(const p of on())net.see(p);net.pick();fillBots();net.state2(g);for(const p of on())net.see(p);M.wait=num(g.x,0,9);
+  net.off=r.onPeers(x=>{for(const p of x.left)net.drop(p.peer);net.pick();for(const p of x.peers)if(!p.sameTab&&p.kind!='agent')net.see(p);if(!M.on||!M.spec)return;const q=fighters.find(f=>f.id==this.id);if(q&&M.mode.team)me.team=q.team;fillBots();hud.score();if(!on().length)this.stop('Everybody has left that match.')},()=>{})},
+ bar(){let b=$('specB');if(!b){b=el('button',{id:'specB',textContent:'Stop watching',on:()=>{SND.ui();this.stop()}});$('hud').after(b)}b.hidden=false},
+ stop(t){if(!M.spec||this.end)return;this.end=1;intro.wipe(()=>{this.end=0;ui.open();if(t)ui.toast(t)})},
+ off(){if(!M.spec)return;M.spec=0;try{me?.av.dispose()}catch{}document.documentElement.classList.remove('spec');if($('specB'))$('specB').hidden=true},
+ /* the camera stays with your friend. A tap goes to the next player */
+ cam(){view.dead=Math.max(view.dead,3);const L=fighters.filter(f=>f!==me&&f.alive&&(M.mode.team?ours(f):1));if(!L.length)return;if(this.set>=0&&view.watch!=this.set)this.id=L[view.watch%L.length].id;const i=L.findIndex(f=>f.id==this.id);if(i>=0)view.watch=i;this.set=view.watch},
+ /* ----- leaving a match with other people in it ----- */
+ pals(){return M.on&&!M.over&&!M.spec&&net.room?fighters.filter(f=>f!==me&&f.human):[]},
+ quit(){const l=this.pals();if(!l.length)return intro.leave();const fr=l.filter(f=>social.mates.some(m=>m.peer==f.id||m.n==f.name&&!m.me)||PRO.friends.some(q=>q.n==f.name)),w=(fr.length?fr:l).slice(0,3).map(f=>f.name),B=$('dlgB'),who=w.length>1?w.slice(0,-1).join(', ')+' and '+w[w.length-1]:w[0];B.className='slim';ui.fr=null;
+  B.replaceChildren(el('h2',{textContent:'Leave the match?'}),el('p',{textContent:`${who} ${w.length>1?'are':'is'} still playing with you. A bot takes your place, and you get no reward for this match.`}),el('button',{className:'go',textContent:'Keep playing',on:()=>{SND.ui();$('dlg').hidden=true;view.lock()}}),ui.btn('Yes, leave',()=>intro.leave()));$('dlg').hidden=false}};
+{const C=clearMatch;clearMatch=function(){spec.off();C()};
+ const V0=view.cam;view.cam=function(dt){if(M.spec)spec.cam();V0.call(this,dt)};
+ const D=roundDone;roundDone=function(w){if(!M.spec)return D(w);RP.plan();const t=M.mode.team,o=fighters.find(f=>f.id==w);hud.banner(w==-1?'Round drawn':t?w==me.team?'Blue wins the round':'Red wins the round':`${o?.name||'Someone'} wins the round`,M.why||'');M.why='';hud.score()};
+ const E=endMatch;endMatch=function(){if(!M.spec)return E();if(M.over)return;M.over=true;hud.banner('Match over','');setTimeout(()=>spec.stop(),3200)};
+ const P=ui.pause;ui.pause=function(){if(!M.spec)return P.call(this);if(!$('dlg').hidden)return;const B=$('dlgB');this.fr=null;B.className='slim';B.replaceChildren(el('h2',{textContent:'Watching'}),el('button',{className:'go',textContent:'Keep watching',on:()=>$('dlg').hidden=true}),this.btn('Settings',()=>this.opts(()=>this.pause())),this.btn('Stop watching',()=>{$('dlg').hidden=true;spec.stop()}));$('dlg').hidden=false};
+ const W=hud.watch;hud.watch=function(f){W.call(this,f);if(M.spec&&f){const s=$('watch').querySelector(':scope>span');if(s&&!s.sp){s.sp=1;s.textContent=`${isTouch?'Tap':'Click'} to see the next player`}}};
+ /* in the lobby: who is playing right now */
+ const S=ui.squad;ui.squad=function(){const I=S.call(this),l=social.party?[]:spec.list();for(const h of l.slice(0,2)){const b=el('button',{className:'spw',on:()=>{SND.ui();spec.go(h)}});b.append(el('i'),el('span',{textContent:`${h.n} is playing`}),el('b',{textContent:'Watch'}));I.append(b)}return I};
+ addEventListener('beforeunload',e=>{if(spec.pals().length){e.preventDefault();e.returnValue=''}})}
