@@ -1,5 +1,6 @@
 /* The version of the game, and what changed in it. The number is always in the corner of the lobby; tap it to read more. */
-const VER='7.9',NEWS=[
+const VER='8.0',NEWS=[
+ ['8.0','Together',['Your party always lands in the same match, also with a slow connection','When the leader starts a new match, everybody in the party comes along','Fell out of a match? Press Join your party in the lobby to get back in']],
  ['7.9','Korean',['The whole game speaks Korean now: menus, items, stories and matches','Change the language in the menu at the top right, or in Settings']],
  ['7.8','Living gun voices',['A living gun only talks while it is in your hands','Your opponents hear it only when it makes the final kill','A gift code can now hold crates']],
  ['7.7','Friends',['Old friends no longer show up as new ones again and again']],

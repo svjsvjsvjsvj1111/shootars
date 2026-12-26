@@ -94,7 +94,7 @@
     return r;
   }
   let root = null;
-  const rooms = async () => root = root || Object.assign(await room('lobby'), { join: n => open.has(n) ? Promise.resolve(open.get(n)) : room(n) });
+  const rooms = async () => root = root || Object.assign(await room('lobby'), { join: n => { if (!open.has(n)) { const p = room(n).catch(e => { if (open.get(n) === p) open.delete(n); throw e; }); open.set(n, p); } return Promise.resolve(open.get(n)); } });
 
   /* ----- documents ----- */
   const ref = p => db.ref('docs/' + p.split('/').map(safe).join('/'));
