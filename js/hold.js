@@ -9,6 +9,16 @@ const GRIPS={gun:{R:[V(0,-.082,.052),V(0,.93,-.36),V(-1,0,.12),.027],L:[V(0,-.00
  knife:{R:[V(0,.058,0),V(0,1,0),V(-1,0,.25),.024]}};
 /* where a hand goes on weapon g, in the space g lives in */
 function gripOn(g,k,w){const[c,t,p,r]=GRIPS[k][w],s=w=='R'?1:-1,q0=gripQ(s,t,p),q=g.quaternion.clone().multiply(q0),z=g.scale.x;return{q,op:k=='gun'?(w=='R'?'g':'c'):k=='pistol'?(w=='R'?'g':'k'):'k',p:gripP(c.clone().multiplyScalar(z),q0,s,k=='gun'?r*z:r).applyQuaternion(g.quaternion).add(g.position)}}
+/* ----- blades, clubs and poles. The forearm runs along the hand and the weapon stands across the fist, leaning a little
+   forward, the way a hammer is held. ARMK: where the forearm of the right hand points, seen from the weapon. A second hand
+   goes under the first one, at the end of the handle: KY gives both places along it. ----- */
+const KTURN=.38,ARMK=V(Math.sin(KTURN),0,-Math.cos(KTURN)),KY=sh=>{const t=TWOH[sh];if(sh=='chainsaw')return[.058,t];return t==null?[.058,null]:t>0?[Math.max(.1,t),Math.max(.1,t)-(t>.2?.17:.095)]:[.058,t]};
+const fistOn=(g,s,y,a)=>{const u=V(0,1,0).applyQuaternion(g.quaternion),d=a.clone();d.addScaledVector(u,-d.dot(u));if(d.lengthSq()<1e-6)d.copy(V(0,0,-1).applyQuaternion(g.quaternion));d.normalize();const q=gripQ(s,u,s>0?V().crossVectors(u,d):V().crossVectors(d,u));return{q,p:gripP(V(0,y*g.scale.x,0).applyQuaternion(g.quaternion).add(g.position),q,s,.024),op:'k'}};
+const knR=(g,sh)=>fistOn(g,1,KY(sh)[0],ARMK.clone().applyQuaternion(g.quaternion));
+/* the other hand comes from its own elbow, but never turns further around the handle than a wrist can */
+const knL=(g,sh,E)=>{const y=KY(sh)[1];if(y==null)return null;const c=V(0,y*g.scale.x,0).applyQuaternion(g.quaternion).add(g.position);return fistOn(g,-1,y,c.sub(E).normalize().addScaledVector(V(0,0,-1).applyQuaternion(g.quaternion),.45))};
+/* the turn of a weapon that stands along u in a hand whose forearm points along d */
+const knTurn=(u,d)=>{u=u.clone().normalize();const a=d.clone().addScaledVector(u,-d.dot(u)).normalize().applyAxisAngle(u,KTURN),z=a.negate(),x=V().crossVectors(u,z);return new THREE.Euler().setFromRotationMatrix(gripM.makeBasis(x,u,z),'YXZ')};
 /* a fist around the barrel or the stock, d along the weapon, from the side "palm" (body space) */
 function gripBar(g,s,d,palm,flip){const f=V(0,0,flip?1:-1).applyQuaternion(g.quaternion),q=gripQ(s,f,V(...palm));return{q,p:gripP(V(0,.006,d).multiplyScalar(g.scale.x).applyQuaternion(g.quaternion).add(g.position),q,s,.034),op:'k'}}
 const palmUp=(s,x,y,z)=>({q:gripQ(s,V(s,0,-.2),V(0,1,0)),p:V(x,y,z)});
@@ -59,7 +69,7 @@ const POSES={
  34:{w:-.9,g:[[.32,1.455,.12],FLAT],R:bar(.0,0,-.3,1),L:bar(-.66,0,-.3,1),r:[.35,-1,.2],l:[-.35,-1,.2],f:CROSL,k:CKL,d:[-.04,.12,0]},
  35:{w:-.7,g:[[.27,1.93,-.03],FLAT],R:bar(-.03,0,1,.15),r:[1,-.1,.3],L:HANGL,l:[-.7,0,1],f:WIDE,c:[0,0,-.08],d:[-.18,-.2,.05]},
  /* the face-off before a match: ready to fight */
- 37:{w:.5,g:[[-.02,1.0,-.44],[0,HPI,0]],R:pup(.27,1.48,-.42),L:pup(-.2,1.5,-.42),r:[1,-.35,.2],l:[-1,-.35,.2],f:MID,c:[.04,.05,0],d:[.12,.06,0],z:'float'},
+ 37:{w:.85,g:[[.5,1.2,.06],[1.42,HPI,0]],R:{up:[.235,1.1,-.35],th:[.55,0,-.8]},L:{up:[-.235,1.1,-.35],th:[-.55,0,-.8]},r:[1,-.55,.45],l:[-1,-.55,.45],f:CROSS,k:CKR,c:[.02,0,.03],d:[.02,.05,-.15],z:'jug'},
  90:{w:.2,g:[[.31,1.435,.1],[.2,HPI,0]],R:'grip',r:[.5,-1,.1],L:opn(-.2,1.36,-.6),l:[-.5,-.8,.1],f:[[.27,A0,.16,0,.5],[-.24,A0,-.2,0,.15]],c:[-.06,-.3,0],d:[.02,.26,0]},
  91:{h:.77,g:[[.17,1.0,-.26],[.12,.55,.12]],R:'grip',L:'fore',f:[[.34,A0,.2,0,.6],[-.3,A0,-.26,0,.1]],k:[[.5,0,-1],[-.35,0,-1]],c:[-.26,-.2,0],d:[.22,.2,0]},
  92:{w:-.3,g:[[.36,1.62,-.14],[HPI-.12,HPI,.12]],R:'grip',r:[.9,-.6,.2],L:opn(-.36,1.02,-.22),l:[-.9,-.4,.5],f:[[.28,A0,.05,0,.5],[-.28,A0,-.1,0,.4]],c:[.06,-.1,-.05],d:[-.06,.08,.04]},
@@ -69,8 +79,9 @@ const POSES={
 const POSEOF={tide:37,x1:16,x2:21,x3:26,x4:1,x5:24,x6:2,x7:23,ghost:20,moth:15,kalei:19,storm:35,celest:13,void:14,tesser:17,nova:18,merc:36,y2:22,y5:28,
  ice:7,glitch:34,infern:6,dragon:33,rail:10,koi:12,sand:30,seraph:31,lant:5,mecha:32,piano:11,ronin:29,auror:8,carou:3,y1:27,y3:4,y4:25,rocket:9,peacock:8,beacon:5,disco:27};
 const POSEALL=[0,3,11,12,5,8,4,6,31,34,10,7],poseOf=sk=>POSEOF[sk.id]??POSEALL[SKINS.indexOf(sk)%POSEALL.length];
+/* how often a second one hand throws while juggling */const JUG=.8;
 const LEGL=.87*.988;
-function hnd(h,g,s,O){const o=(x,y,z)=>V(x,y,z).add(O);if(h=='grip')return gripOn(g,'gun','R');if(h=='fore')return gripOn(g,'gun','L');if(h.bar!=null)return gripBar(g,s,h.bar,h.p);if(h.up){const p=o(...h.up);return{...palmUp(s,p.x,p.y,p.z),op:.22}}if(h.open)return{p:o(...h.open),op:.4};return{p:o(...h),op:.62}}
+function hnd(h,g,s,O){const o=(x,y,z)=>V(x,y,z).add(O);if(h=='grip')return gripOn(g,'gun','R');if(h=='fore')return gripOn(g,'gun','L');if(h.bar!=null)return gripBar(g,s,h.bar,h.p);if(h.up){const p=o(...h.up);if(h.th)return{q:gripQ(s,V(...h.th),V(0,1,0)),p,op:.22};return{...palmUp(s,p.x,p.y,p.z),op:.22}}if(h.open)return{p:o(...h.open),op:.4};return{p:o(...h),op:.62}}
 function holdRelaxed(av,g,b,t,dt=0,ph=0,wk=0){const H=holdNow(av,g,b,t);
  /* the gun rocks a little with the steps */if(wk>.01){const m=g.matrix.clone();g.position.x+=Math.cos(ph)*.012*wk;g.position.y+=Math.abs(Math.sin(ph))*.012*wk;g.rotation.z+=Math.sin(ph)*.035*wk;g.rotation.x+=Math.sin(ph*2)*.018*wk;g.updateMatrix();const D=g.matrix.clone().multiply(m.invert()),Q=new THREE.Quaternion().setFromRotationMatrix(D);for(const h of[H.R,H.L])if(h.q){h.p.applyMatrix4(D);h.q=Q.clone().multiply(h.q)}}
  /* from one way of standing into another: everything glides, nothing jumps */
@@ -81,6 +92,24 @@ function holdNow(av,g,b,t){const sk=g.userData.sk,P=POSES[av.brawl?av.brawl:av.f
  /* the hips are as high as the leg that stands allows, so no knee is bent unless the pose asks for it */
  let hy=P.h||9;if(!P.h)P.f.forEach((f,i)=>{if(f[3])return;const sx=i?-1:1,hx=px+sx*.083*tz*Math.cos(roll),dx=f[0]-hx,dz=f[2];hy=Math.min(hy,f[1]+Math.sqrt(LEGL*LEGL-dx*dx-dz*dz)+.01-sx*.083*tz*s(roll)+((W>0)==(sx>0)?0:.02*Math.abs(W)))});hy+=up;
  const O=V(px*.75,(P.h?up:hy-.93)+br,0),O2=P.gnd?V(0,0,0):O;g.position.set(...G[0]).add(O2);g.rotation.set(...G[1],'YXZ');
- if(P.z=='float'){g.position.y+=s(t*1.25-.9)*.022;g.rotation.z+=s(t*.8)*.05;g.rotation.x+=s(t*1.05+1)*.025}if(P.z=='rock')g.rotation.x+=s(t*.9)*.03;g.updateMatrix();
+ if(P.z=='float'){g.position.y+=s(t*1.25-.9)*.022;g.rotation.z+=s(t*.8)*.05;g.rotation.x+=s(t*1.05+1)*.025}if(P.z=='jug'){/* the gun dances along next to him */g.position.y+=.035*s(t*2.1);g.position.x+=.02*s(t*1.05);g.rotation.x+=.13*s(t*1.05);g.rotation.y+=.35*s(t*.7)}if(P.z=='rock')g.rotation.x+=s(t*.9)*.03;g.updateMatrix();
  const lk=s(t*.31)*s(t*.17);
- return{R:hnd(P.R,g,1,O),L:hnd(P.L,g,-1,O),pR:P.r,pL:P.l,ch:[(P.c?.[0]||0)+br*2,(P.c?.[1]||0)+.03*s(t*.42),(P.c?.[2]||0)-roll*.75],hd:[(P.d?.[0]||0)+s(t*.7)*.02,(P.d?.[1]||0)+lk*.22,(P.d?.[2]||0)+roll*.35],hy,px,roll,br,f:P.f,k:P.k,up,turn:P.t||0,box:P.box,P,v2:1}}
+ const HR_=hnd(P.R,g,1,O),HL_=hnd(P.L,g,-1,O),jg=P.z=='jug';if(jg)for(const[h,q,x]of[[HR_,0,1],[HL_,PI,-1]]){h.p.y+=.04*s(t*JUG*TAU+q);h.p.x+=x*.018*Math.cos(t*JUG*TAU+q)}
+ return{R:HR_,L:HL_,pR:P.r,pL:P.l,ch:[(P.c?.[0]||0)+br*2,(P.c?.[1]||0)+.03*s(t*.42),(P.c?.[2]||0)-roll*.75],hd:[(P.d?.[0]||0)+s(t*.7)*.02,(P.d?.[1]||0)+(jg?.13*s(t*JUG*TAU):lk*.22),(P.d?.[2]||0)+roll*.35+(jg?.07*s(t*.9):0)],hy,px,roll,br,f:P.f,k:P.k,up,turn:P.t||0,box:P.box,P,v2:1}}
+
+/* ----- looking at what you hold (F), first person. Each row is [time 0..1, right, up, back, turn left, tip up, roll] and a
+   smooth curve runs through all of them, starting and ending at rest. The turn goes around the hand and takes the forearm
+   with it, so the wrist never bends further than it does while you simply stand there ----- */
+const LOOKS={
+ blade:[[0,0,0,0,0,0,0],[.2,-.11,.085,-.02,1.02,.05,.05],[.44,-.125,.095,-.02,1.14,.0,.5],[.64,-.11,.085,-.02,.9,.05,-.22],[.83,-.04,.05,0,.12,.08,-.62],[1,0,0,0,0,0,0]],
+ trick:[[0,0,0,0,0,0,0],[.2,-.1,.06,-.04,.8,.0,.1],[.45,-.11,.075,-.04,.9,.0,.16],[.68,-.1,.065,-.04,.82,.02,.08],[.85,-.04,.035,-.01,.25,.04,-.3],[1,0,0,0,0,0,0]],
+ long:[[0,0,0,0,0,0,0],[.24,-.06,-.02,-.2,.82,.0,.5],[.5,-.08,-.01,-.22,.95,.0,.72],[.74,-.04,-.01,-.14,.4,.0,.2],[1,0,0,0,0,0,0]],
+ two:[[0,0,0,0,0,0,0],[.27,-.05,.0,-.12,.34,.0,.3],[.52,-.05,.01,-.13,.42,.0,-.12],[.76,-.02,.0,-.06,.14,.0,.14],[1,0,0,0,0,0,0]],
+ gun:[[0,0,0,0,0,0,0],[.22,-.075,.03,-.05,1.0,.13,.08],[.46,-.09,.04,-.055,1.16,.12,.36],[.66,-.07,.035,-.04,.84,.12,-.14],[.84,-.02,.02,-.01,.2,.09,-.26],[1,0,0,0,0,0,0]],
+ pistol:[[0,0,0,0,0,0,0],[.22,-.05,.03,-.02,.95,.12,.1],[.46,-.06,.045,-.02,1.1,.1,.42],[.66,-.05,.035,-.02,.8,.12,-.12],[.84,-.015,.015,0,.18,.1,-.25],[1,0,0,0,0,0,0]]};
+const lookAtU=(K,u)=>{let i=0;while(i<K.length-2&&u>K[i+1][0])i++;const a=K[i],b=K[i+1],h=b[0]-a[0],q=clamp((u-a[0])/h,0,1),q2=q*q,q3=q2*q,T=(n,j)=>n<=0||n>=K.length-1?0:(K[n+1][j]-K[n-1][j])/(K[n+1][0]-K[n-1][0]);return[1,2,3,4,5,6].map(j=>(2*q3-3*q2+1)*a[j]+(q3-2*q2+q)*h*T(i,j)+(3*q2-2*q3)*b[j]+(q3-q2)*h*T(i+1,j))};
+/* where a look is right now. Stop in the middle and it glides back instead of jumping */
+const lookNow=(v,k,dt)=>{const o=v.lk||(v.lk=[0,0,0,0,0,0]);if(v.insp>0)v.lk=lookAtU(LOOKS[k],(3-v.insp)/3);else{const e=Math.exp(-dt*13);v.lk=o.map(x=>Math.abs(x)<1e-4?0:x*e)}return v.lk};
+const armAxis=q=>V(0,-1,0).applyQuaternion(q);
+/* a forearm may bend this far against its hand, not further */
+const wristOk=(d,q,m=.95)=>{const h=armAxis(q),a=d.angleTo(h);if(a<=m)return d;const x=V().crossVectors(d,h);if(x.lengthSq()<1e-8)return d;return d.applyAxisAngle(x.normalize(),a-m)};

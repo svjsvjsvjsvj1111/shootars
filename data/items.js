@@ -70,7 +70,7 @@ const ITEMS=[
 /* Snipers. Every skin fires the same rifle: see RIFLE for the only combat numbers.
    Epic and above have their own model, shot sound, draw and holster particles and elimination effect.
    snd = extra sound layers [from Hz, to Hz, seconds, volume, wave, delay]. kill.x = extra spectacle */
-const RIFLE={mag:5,bolt:.68,reload:1.8,speed:620,gravity:0,head:1000,body:75,leg:75,hip:.032,zooms:[3.2,7],hp:100,scope:42},KNIFE={hit:75,back:1000,range:2.45,time:.56},DEAGLE={mag:7,bolt:.29,reload:1.35,speed:480,gravity:0,head:1000,body:50,leg:34,hip:.026,zooms:[2.4,4],hp:100,scope:46},MOVE={walk:7.2,run:11.6,crouch:3.4,aim:3.8,slide:15.5};
+const RIFLE={mag:5,bolt:.68,reload:1.8,speed:620,gravity:0,head:1000,body:75,leg:75,hip:.032,zooms:[3.2,7],hp:100,scope:42},KNIFE={hit:75,back:1000,range:2.45,time:.56},DEAGLE={mag:7,bolt:.29,reload:1.35,speed:480,gravity:0,head:1000,body:50,leg:34,hip:.026,zooms:[2.4,4],hp:100,scope:46},MOVE={walk:6.2,run:9.7,crouch:3.1,aim:4.7,slide:13.8};
 const PLAIN={mode:4,c:'#e8dcc4',p:'dot',lite:1},DK={c:'#1c2224',me:.7,r:.4};
 const S=(cs,id,n,kn,rar,b,t,m,m2,g,x={})=>({cs,id,n,kn,rar,b,t,m,m2,g,tr:'line',fl:'spark',snd:[],kill:PLAIN,...x});
 const SKINS=[
@@ -312,12 +312,14 @@ const GIFTS=[{n:'Total Eclipse',h:'3f3097ddd8e5a59091c41b898514037810c06b17',i:[
  {n:'Paper Crane',h:'22d9481f0a41f56bdc2aceb0b755a74f112ce335',i:['x5','k-x5','p-x5','w_x5']},
  {n:'Shattered Void',h:'39e35e873fe66400e899ba47ed0a77e5fd3eca05',i:['x6','k-x6','p-x6','w_x6']},
  {n:'Nightshade',h:'03c20951727b1123e5a851793092359e4bcfadce',i:['x7','k-x7','p-x7','w_x7']},
- {n:'Red Abyss',h:'e4524773d788317a047877736290a37b22fcf782',i:['x8','k-x8','p-x8','w_x8']},
+ /* r: given out again. The first owner lost the account, so the old code and the old record no longer count */{r:1,n:'Red Abyss',h:'bd0bd2718170d9e89935f91dd3909e8a8b33bcf6',i:['x8','k-x8','p-x8','w_x8']},
  {n:'Obsidian fracture',h:'5508cfe42556da078314a3251469df716a79f9ea',i:['obsid','k-obsid','p-obsid','w_obsid']},
  {n:'Celestial alloy',h:'2792daf213c8a0716d98e694ed17e93c3358ea91',i:['alloy','k-alloy','p-alloy','w_alloy']},
  {n:'Singularity blossom',h:'d78f10a19cafcf9d33dd48e30d534ee16e2448f4',i:['singu','k-singu','p-singu','w_singu']},
- {n:'The Last Laugh',h:'f763ba2f49cce81004c3d195bdcb4fa5f09add27',i:['tide','k-tide','p-tide','w_tide']}];
-const giftOf=id=>GIFTS.findIndex(g=>g.i.includes(id));
+ {n:'The Last Laugh',h:'f763ba2f49cce81004c3d195bdcb4fa5f09add27',i:['tide','k-tide','p-tide','w_tide']},
+ /* x: a code that works once for something that is not 1 of 1. Others can still get it in the limited time deal */
+ {x:1,n:'Spectrum monarch',h:'a5efd0dabe4caa67d13b3618bdaebc2ce51aa607',i:['m-rbf']},{x:1,n:'Prism talon',h:'ecd9cda3ee85fe9edfd239a72aa4f85baa22a9ec',i:['m-rbk']}];
+const giftOf=id=>GIFTS.findIndex(g=>!g.x&&g.i.includes(id)),codeDoc=n=>'c'+n+(GIFTS[n].r?'r'+GIFTS[n].r:'');
 /* Levels. XP for the next level grows a little each time; every level has a prize */
 const XPN=l=>200+l*20,MAXLV=100,XP={quick:40,kill:50,head:25,sup:20,round:60,win:200,play:80};
 const PRIZE=l=>{const sp={5:{i:'t_duck'},10:{i:'mirror'},15:{i:'c_duck'},20:{i:'k_ball'},25:{i:'tree'},30:{i:'w_gold'},35:{i:'t_shark'},40:{i:'k-ice'},45:{i:'c_disco'},50:{i:'ice'},60:{i:'w_galax'},70:{i:'t_rfrost'},75:{i:'k-dragon'},80:{i:'dragon'},90:{i:'c_sun'},95:{i:'t_rgold'},100:{i:'void',tag:1}};if(sp[l])return sp[l];if(l%10==5||l%10==0)return{c:'ep',n:l>50?2:1};const o=l%6;return o==1?{c:'s1',n:1}:o==2?{c:'wr',n:1}:o==3?{coins:300+l*20}:o==4?{c:l>40?'s3':'s2',n:1}:o==5?{c:'kn',n:1}:{c:l%4?'ch':'ac',n:1}};

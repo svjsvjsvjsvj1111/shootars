@@ -14,13 +14,13 @@ const RE={cur:null,k:0,T:0,ph:'',B:null,pl:[],
   {id:'rend',n:'Render Failure',c:'#35ffd0',t:'You can see and shoot through everything that turns to wire',i:'<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',ch:'Get a kill through a wall of wire'},
   {id:'coll',n:'World Collision',c:'#ff6a78',t:'A piece of another region breaks in',i:'<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',ch:'Get a kill from inside the other world'}],
  by:{},
- /* what the two people who made the match agreed on is part of its seed: how often, and how long */
- OFT:['Off','Once a round','Twice a round','All the time'],DUR:[14,20,28],
- code:()=>(CFG.reO??1)|(CFG.reD??1)<<2,
- conf(){const s=M.cfg?.seed;if(M.mode?.dummies)return{o:CFG.rePr?1:0,d:1,pr:CFG.rePr};if(!Number.isFinite(s))return{o:0,d:1};const c=((s%64)+64)%64;return{o:c&3,d:Math.min(2,c>>2&3)}},
+ /* the same for everybody: once a round, 14 seconds, in the Classic modes and nowhere else. A look from the Reality page
+    (cfg.re) plays one event in Practice for as long as you like */
+ DUR:14,has:id=>!!MCAT.find(c=>c[0]=='cls')?.[2].includes(id),
+ conf(){const p=M.mode?.dummies&&this.by[M.cfg?.re]?M.cfg.re:0;return{o:p||!M.mode?.dummies&&this.has(M.mode?.id)&&Number.isFinite(M.cfg?.seed)?1:0,pr:p}},
  rnd(n){let h=(n*2654435761)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;h^=h>>>13;return(h>>>0)/4294967296},
  /* the plan of one round */
- plan(){const C=this.conf(),r=M.round,s=(M.cfg?.seed|0)>>>6,D=this.DUR[C.d],l=[];if(!C.o)return[];if(C.pr)return[{id:C.pr,at:6,D:1e6,s}];const RT=M.mode.rt||100,bag=k=>{const o=this.L.map((e,i)=>[this.rnd(s*31+k*977+i*131),e.id]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return o},ord=[...bag(0),...bag(1),...bag(2)];const per=C.o==3?4:C.o;let at=13+Math.round(this.rnd(s+r*17)*5);for(let i=0;i<per&&at+D+3<RT;i++){l.push({id:ord[((r-1)*per+i)%ord.length],at,D,s:s+r*101+i*7});at+=D+(C.o==3?11:18)}return l},
+ plan(){const C=this.conf(),r=M.round,s=(M.cfg?.seed|0)>>>6,D=this.DUR,l=[];if(!C.o)return[];if(C.pr)return[{id:C.pr,at:6,D:1e6,s}];const RT=M.mode.rt||100,bag=k=>{const o=this.L.map((e,i)=>[this.rnd(s*31+k*977+i*131),e.id]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return o},ord=[...bag(0),...bag(1),...bag(2)];const per=1;let at=13+Math.round(this.rnd(s+r*17)*5);for(let i=0;i<per&&at+D+3<RT;i++){l.push({id:ord[((r-1)*per+i)%ord.length],at,D,s:s+r*101+i*7});at+=D+18}return l},
  on(id){return this.cur?.id==id?this.k:0},
  /* how much a weapon should react right now. The lobby can play an event for the turntable */
  react(id){if(!M.on)return this.show==id||this.show&&id=='any'?Math.min(1,this.sk||0):0;return id=='any'?this.k:this.on(id)},
@@ -33,7 +33,7 @@ const RE={cur:null,k:0,T:0,ph:'',B:null,pl:[],
  amb(d,k){if(!this.a0)this.a0=[hemi.color.clone(),scene.fog.color.clone(),sun.color.clone()];const c=this.a1=this.a1||new THREE.Color();c.set(d.id=='mono'?'#c8c8c8':d.c);hemi.color.copy(this.a0[0]).lerp(c,.42*k);scene.fog.color.copy(this.a0[1]).lerp(c,.35*k);sun.color.copy(this.a0[2]).lerp(c,.16*k)},
  tick(dt){if(!M.on||M.over||M.wait>0||!M.cfg){if(this.cur&&(M.wait>0||!M.on))this.clear();this.fade(dt);return}
   if(this.rd!==M.id+'.'+M.round){this.rd=M.id+'.'+M.round;this.clear();this.scan();this.pl=this.plan()}
-  const T=M.mode.dummies?M.clock:rclk();let e=null;for(const p of this.pl)if(T>=p.at-6&&T<p.at+p.D+2.2){e=p;break}
+  /* the round clock stands still while the bomb burns, an event does not */const T=M.mode.dummies?M.clock:rclk()+(M.bomb?.st=='plant'?Math.max(0,BOMB.fuse-M.bomb.t):0);let e=null;for(const p of this.pl)if(T>=p.at-6&&T<p.at+p.D+2.2){e=p;break}
   if(e!==this.cur){if(this.cur)this.clear();if(e){this.cur=e;this.B=null;this.hud(e)}}
   if(!e){this.fade(dt);return}const t=T-e.at,d=this.by[e.id];this.T=t;
   if(!this.B){const g=new THREE.Group();g.userData.dyn=1;WG.add(g);this.B={g,s:[],...this.make[e.id](g,e,d)};this.B.g=g}
@@ -111,4 +111,4 @@ RE.make.coll=(g,e,d)=>{const ids=Object.keys(FRAG).filter(i=>i!=MAP.id),id=ids[M
  const Sm=startMatch;startMatch=function(c){Sm(c);RE.key='';RE.scan()};
  const Pl=RP.start;RP.start=function(){for(const f of fighters){f.inv=0;f.iv=0;if(f.av)f.av.root.rotation.z=0}Pl.call(this)}}
 /* the choice goes into the seed. Matches with strangers always play the standard: once a round, 20 seconds */
-{const code=()=>ui.online&&!ui.code?1|1<<2:RE.code();newSeed=()=>Math.floor(R()*3e7)*64+code()}
+

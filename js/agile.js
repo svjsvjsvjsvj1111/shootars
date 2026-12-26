@@ -1,5 +1,5 @@
 /* Fast movement: a dash, a second jump in the air, and pulling yourself up onto things. Bots dash and jump too */
-const AG={dash:19.5,time:.17,cool:2.2,jump2:7.1};
+const AG={dash:17.5,time:.17,cool:2.2,jump2:7.1};
 Fighter.prototype.dash=function(x,z){const l=Math.hypot(x,z);if(!this.alive||l<.1||this.ds>0||(this.dcd||0)>0||this.use||M.wait>0||M.over)return false;this.ds=this.kind=='bot'?.34:AG.time;this.dcd=AG.cool*(this===me?1:1.6);this.dx=x/l;this.dz=z/l;this.slide=0;const c=MAP.dust||'#cbbfa6';for(let i=0;i<12;i++)smoke.add(this.p.x+rnd(-.3,.3),this.p.y+rnd(.05,1),this.p.z+rnd(-.3,.3),-this.dx*rnd(1,4),rnd(.1,.6),-this.dz*rnd(1,4),c,{t:.45,s:.16,a:.26,gr:1.6});if(this===me)SND.dash();else if(me&&this.p.distanceTo(me.p)<16)SND.dash(.4);return true};
 SND.dash=(v=1)=>{hiss(.2,.3*v,3800,500,0,'step');tone(240,620,.13,.07*v,'sine',0,'step')};SND.jump2=()=>{hiss(.12,.16,2600,700,0,'step');tone(360,640,.12,.08,'triangle',0,'step')};SND.climb=()=>{hiss(.1,.2,900,300,0,'step');tone(120,90,.09,.12,'triangle',0,'step');hiss(.12,.14,1300,500,.16,'step')};
 /* the trail behind somebody who dashes. Called from Fighter.tick */
