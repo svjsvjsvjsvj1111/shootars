@@ -1,5 +1,8 @@
 /* The version of the game, and what changed in it. The number is always in the corner of the lobby; tap it to read more. */
-const VER='7.6',NEWS=[
+const VER='7.9',NEWS=[
+ ['7.9','Korean',['The whole game speaks Korean now: menus, items, stories and matches','Change the language in the menu at the top right, or in Settings']],
+ ['7.8','Living gun voices',['A living gun only talks while it is in your hands','Your opponents hear it only when it makes the final kill','A gift code can now hold crates']],
+ ['7.7','Friends',['Old friends no longer show up as new ones again and again']],
  ['7.6','Hands, voices and stories',['Every knife, sword, axe and pole sits properly in your hand, for you and for everybody who looks at you','The gun book is a real book now: a story for every sniper, and the Deagle and blade of its set','The Last Laugh: he juggles his cards while the gun dances next to him','New voices for all four living guns: a mad jester, a volcano, a queen of the stars and something very hungry']],
  ['7.5','Phones, friends and speed',['Keep your thumb at the right edge of the screen and you keep turning','Turning while scoped is faster, and a quick swipe turns further','You can walk faster while scoped, on phones and computers','Aiming goes on with your first finger after you shoot with another one','Everybody stays in the opening scene, also when a friend arrives late or skips it','When somebody leaves a match or your party, you are told, and a bot takes over where they stood','Everybody moves a little slower']],
  ['7.4','Every round counts',['A match always plays all its rounds, also when the winner is already certain','Reality Events belong to the Classic modes now: once a round, 14 seconds, always. Those modes wear a sticker','The settings for Reality Events are gone','Red Abyss has no owner again and waits for a new one']],

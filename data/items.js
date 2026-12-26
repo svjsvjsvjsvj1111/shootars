@@ -318,7 +318,8 @@ const GIFTS=[{n:'Total Eclipse',h:'3f3097ddd8e5a59091c41b898514037810c06b17',i:[
  {n:'Singularity blossom',h:'d78f10a19cafcf9d33dd48e30d534ee16e2448f4',i:['singu','k-singu','p-singu','w_singu']},
  {n:'The Last Laugh',h:'f763ba2f49cce81004c3d195bdcb4fa5f09add27',i:['tide','k-tide','p-tide','w_tide']},
  /* x: a code that works once for something that is not 1 of 1. Others can still get it in the limited time deal */
- {x:1,n:'Spectrum monarch',h:'a5efd0dabe4caa67d13b3618bdaebc2ce51aa607',i:['m-rbf']},{x:1,n:'Prism talon',h:'ecd9cda3ee85fe9edfd239a72aa4f85baa22a9ec',i:['m-rbk']}];
+ {x:1,n:'Spectrum monarch',h:'a5efd0dabe4caa67d13b3618bdaebc2ce51aa607',i:['m-rbf']},{x:1,n:'Prism talon',h:'ecd9cda3ee85fe9edfd239a72aa4f85baa22a9ec',i:['m-rbk']},
+ /* c: free crates instead of items, paid out once */{n:'50 Royal Weapon Crates',h:'faead6c6a618726b0f8e5f052f863be1dbb7f853',i:[],x:1,c:'rg',q:50}];
 const giftOf=id=>GIFTS.findIndex(g=>!g.x&&g.i.includes(id)),codeDoc=n=>'c'+n+(GIFTS[n].r?'r'+GIFTS[n].r:'');
 /* Levels. XP for the next level grows a little each time; every level has a prize */
 const XPN=l=>200+l*20,MAXLV=100,XP={quick:40,kill:50,head:25,sup:20,round:60,win:200,play:80};

@@ -27,6 +27,7 @@ function sideways(force){if(!isTouch||fullOn()||!canFull()||(fullNo&&!force))ret
 for(const k of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(k,()=>{if(fullWas&&!fullOn())fullNo=true;fullWas=fullOn();settle()});
 addEventListener('touchend',e=>{if(!/^(INPUT|SELECT)$/.test(e.target.tagName)&&!e.target.closest?.('#fulB'))sideways()},{passive:true});
 const CFG=Object.assign({sens:1,scopeSens:1,vol:.6,vGun:1,vStep:1,vUi:1,vAmb:.5,vMus:.55,vTo:1,canW:true,time:'map',fov:72,inv:false,bob:true,reso:true,ent:true,hl:false,talk:2,vVoice:1,vHear:true,tScope:false,map:'sky',diff2:0,assist:true,rel:false,tv:0,fps:false,tb:{},tbH:{},tbA:.75,q:isTouch?'low':'high',cam:'fp',xs:8,xg:5,xc:'#ffffff',xd:true,bots:1,rp:true,op:true},store.get('cfg',{}));
+CFG.lang=LANG.id;
 if(CFG.hlv!=1){CFG.hl=false;CFG.hlv=1}
 if(CFG.tv!=2){CFG.tb={};CFG.tv=2}
 if(CFG.tv2!=1){CFG.time='map';CFG.tv2=1}
